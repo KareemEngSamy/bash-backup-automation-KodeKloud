@@ -1,0 +1,65 @@
+Why SSH keys instead of passwords?
+- Can't automate password prompts
+- More secure (2048-bit encryption vs 8-char password)
+- Keys can be restricted to specific commands
+
+Why ZIP not TAR?
+- Works everywhere (Windows, Linux, Mac)
+- Single file to manage
+- Has built-in integrity checks
+
+Why SCP not FTP?
+- FTP sends passwords in plaintext (insecure)
+- SCP is encrypted
+- Uses same SSH setup
+
+How SSH keys work:
+1. You generate a key pair (public + private)
+2. Copy public key to server
+3. Server challenges you
+4. Your private key proves you're you
+5. No password needed!
+
+Exit codes in bash:
+- `$?` = exit code of last command
+- `0` = success
+- `1-255` = failure
+- Script checks this after each step
+
+Permissions:
+- `600` = only you can read/write (for private keys)
+- `755` = you can do anything, others can read/execute
+- `chmod +x` = make executable
+
+The Flow:
+Generate SSH keys → Copy to server → Edit script → Run script
+
+Key Commands:
+ssh-keygen -t rsa -b 2048 -N ""        # Make key
+ssh-copy-id user@server                # Copy key
+chmod 600 ~/.ssh/id_rsa                # Secure key
+zip -r backup.zip folder/              # Zip it
+scp file user@server:/path             # Copy it
+
+SSH keys = no passwords needed for automation
+SCP = secure, FTP = insecure
+$? = check if last command worked (0=yes)
+Cron runs stuff on schedule
+600 permissions = only I can read this
+
+----------------------
+Test The Setup:
+----------------------
+
+Test local backup:
+ls -lh /backup/*.zip
+unzip -t /backup/*.zip
+
+Test remote backup  :
+ssh user@backup-server "ls -lh /backup/*.zip"
+
+Compare checksums (should match):
+md5sum /backup/blog.zip
+ssh user@server "md5sum /backup/blog.zip"
+
+
